@@ -13,14 +13,16 @@ class Settings:
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./telecom_churn.db")
 
     # CORS origins
+    # Comma-separated explicit origins via CORS_ORIGINS; *.vercel.app previews allowed via regex
     BACKEND_CORS_ORIGINS: List[str] = [
-        "http://localhost:5173",
-        "http://localhost:3000",
-        "http://localhost:8000",
-        "https://*.vercel.app",
-        "https://*.render.com",
-        "*",
+        o.strip()
+        for o in os.getenv(
+            "CORS_ORIGINS",
+            "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://localhost:8000",
+        ).split(",")
+        if o.strip()
     ]
+    CORS_ORIGIN_REGEX: str = os.getenv("CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app")
 
     # Model Artifacts Path
     ARTIFACTS_DIR: str = os.getenv(

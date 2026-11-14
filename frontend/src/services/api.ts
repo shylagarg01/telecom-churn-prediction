@@ -10,11 +10,25 @@ import {
   ExplainabilityResponse,
   BusinessInsightsResponse,
   WhatIfResponse,
+  AuthResponse,
+  User,
+  DemoAccount,
 } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_URL
   ? `${import.meta.env.VITE_API_URL.replace(/\/$/, '')}/api`
   : '/api';
+
+function getAuthHeaders(): Record<string, string> {
+  const token = localStorage.getItem('churniq_token');
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  return headers;
+}
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -31,6 +45,58 @@ async function handleResponse<T>(res: Response): Promise<T> {
 }
 
 export const api = {
+  // Authentication & RBAC
+  login: async (email: string, password: string): Promise<AuthResponse> => {
+    const res = await fetch(`${API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await handleResponse<AuthResponse>(res);
+    localStorage.setItem('churniq_token', data.access_token);
+    localStorage.setItem('churniq_user', JSON.stringify(data.user));
+    return data;
+  },
+
+  register: async (email: string, password: string, fullName: string, role: string): Promise<AuthResponse> => {
+    const res = await fetch(`${API_BASE}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, full_name: fullName, role }),
+    });
+    const data = await handleResponse<AuthResponse>(res);
+    localStorage.setItem('churniq_token', data.access_token);
+    localStorage.setItem('churniq_user', JSON.stringify(data.user));
+    return data;
+  },
+
+  getMe: async (): Promise<User> => {
+    const res = await fetch(`${API_BASE}/auth/me`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse<User>(res);
+  },
+
+  getDemoAccounts: async (): Promise<{ accounts: DemoAccount[] }> => {
+    const res = await fetch(`${API_BASE}/auth/demo-accounts`);
+    return handleResponse(res);
+  },
+
+  logout: () => {
+    localStorage.removeItem('churniq_token');
+    localStorage.removeItem('churniq_user');
+  },
+
+  getCurrentUser: (): User | null => {
+    const saved = localStorage.getItem('churniq_user');
+    if (!saved) return null;
+    try {
+      return JSON.parse(saved);
+    } catch {
+      return null;
+    }
+  },
+
   // Health
   getHealth: async (): Promise<{ status: string; version: string; database: string }> => {
     const res = await fetch(`${API_BASE}/health`);
@@ -39,12 +105,16 @@ export const api = {
 
   // Dashboard
   getSummary: async (): Promise<DashboardSummary> => {
-    const res = await fetch(`${API_BASE}/dashboard/summary`);
+    const res = await fetch(`${API_BASE}/dashboard/summary`, {
+      headers: getAuthHeaders(),
+    });
     return handleResponse(res);
   },
 
   getChurnDistribution: async (): Promise<ChurnDistributionData> => {
-    const res = await fetch(`${API_BASE}/dashboard/churn-distribution`);
+    const res = await fetch(`${API_BASE}/dashboard/churn-distribution`, {
+      headers: getAuthHeaders(),
+    });
     return handleResponse(res);
   },
 
@@ -77,12 +147,16 @@ export const api = {
     if (params.sort_by) query.set('sort_by', params.sort_by);
     if (params.sort_order) query.set('sort_order', params.sort_order);
 
-    const res = await fetch(`${API_BASE}/customers?${query.toString()}`);
+    const res = await fetch(`${API_BASE}/customers?${query.toString()}`, {
+      headers: getAuthHeaders(),
+    });
     return handleResponse(res);
   },
 
   getCustomerById: async (id: string): Promise<CustomerRecord> => {
-    const res = await fetch(`${API_BASE}/customers/${id}`);
+    const res = await fetch(`${API_BASE}/customers/${id}`, {
+      headers: getAuthHeaders(),
+    });
     return handleResponse(res);
   },
 
@@ -98,7 +172,7 @@ export const api = {
   predict: async (data: CustomerInput): Promise<PredictionResult> => {
     const res = await fetch(`${API_BASE}/predict`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify(data),
     });
     return handleResponse(res);
@@ -122,18 +196,23 @@ export const api = {
     if (params?.risk) query.set('risk', params.risk);
     if (params?.search) query.set('search', params.search);
 
-    const res = await fetch(`${API_BASE}/predictions?${query.toString()}`);
+    const res = await fetch(`${API_BASE}/predictions?${query.toString()}`, {
+      headers: getAuthHeaders(),
+    });
     return handleResponse(res);
   },
 
   getPredictionDetail: async (id: string): Promise<PredictionResult> => {
-    const res = await fetch(`${API_BASE}/predictions/${id}`);
+    const res = await fetch(`${API_BASE}/predictions/${id}`, {
+      headers: getAuthHeaders(),
+    });
     return handleResponse(res);
   },
 
   deletePrediction: async (id: string): Promise<{ status: string; message: string }> => {
     const res = await fetch(`${API_BASE}/predictions/${id}`, {
       method: 'DELETE',
+      headers: getAuthHeaders(),
     });
     return handleResponse(res);
   },
@@ -142,13 +221,17 @@ export const api = {
 
   // Models
   getModelPerformance: async (): Promise<ModelPerformanceResponse> => {
-    const res = await fetch(`${API_BASE}/models/performance`);
+    const res = await fetch(`${API_BASE}/models/performance`, {
+      headers: getAuthHeaders(),
+    });
     return handleResponse(res);
   },
 
   // Explainability
   getExplainability: async (): Promise<ExplainabilityResponse> => {
-    const res = await fetch(`${API_BASE}/explainability`);
+    const res = await fetch(`${API_BASE}/explainability`, {
+      headers: getAuthHeaders(),
+    });
     return handleResponse(res);
   },
 
@@ -158,7 +241,7 @@ export const api = {
   ): Promise<WhatIfResponse> => {
     const res = await fetch(`${API_BASE}/explainability/what-if`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(),
       body: JSON.stringify({ customer, modifications }),
     });
     return handleResponse(res);
@@ -166,7 +249,9 @@ export const api = {
 
   // Insights
   getBusinessInsights: async (): Promise<BusinessInsightsResponse> => {
-    const res = await fetch(`${API_BASE}/insights`);
+    const res = await fetch(`${API_BASE}/insights`, {
+      headers: getAuthHeaders(),
+    });
     return handleResponse(res);
   },
 };

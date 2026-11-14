@@ -3,22 +3,35 @@ import io
 import json
 import uuid
 from typing import Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
+from ..auth import get_current_user_optional, require_roles
 from ..database import get_db
 from ..ml.predictor import predictor
-from ..models import PredictionRecord
+from ..models import PredictionRecord, UserRecord
 from ..schemas import CustomerInputSchema, PredictionResponseSchema
 
 router = APIRouter(prefix="", tags=["Predictions"])
 
 
 @router.post("/predict", response_model=PredictionResponseSchema)
-def create_prediction(customer: CustomerInputSchema, db: Session = Depends(get_db)):
+def create_prediction(
+    customer: CustomerInputSchema,
+    db: Session = Depends(get_db),
+    current_user: Optional[UserRecord] = Depends(get_current_user_optional),
+):
+    # RBAC check: Viewers cannot create permanent prediction records
+    if current_user and current_user.role.lower() == "viewer":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Viewer accounts have read-only permissions. Switch to an Analyst or Admin account to submit and persist predictions.",
+        )
+
     data = customer.model_dump()
     result = predictor.predict(data)
 
     cust_id = customer.customerID or f"CUST-{uuid.uuid4().hex[:8].upper()}"
+    creator_name = current_user.full_name if current_user else "System Analyst"
 
     # Persist in Database
     db_record = PredictionRecord(
@@ -30,6 +43,7 @@ def create_prediction(customer: CustomerInputSchema, db: Session = Depends(get_d
         key_factors=json.dumps(result["key_factors"]),
         retention_actions=json.dumps(result["retention_actions"]),
         model_version=result["model_version"],
+        created_by=creator_name,
     )
     db.add(db_record)
     db.commit()
@@ -186,7 +200,18 @@ def get_prediction_detail(prediction_id: str, db: Session = Depends(get_db)):
 
 
 @router.delete("/predictions/{prediction_id}")
-def delete_prediction(prediction_id: str, db: Session = Depends(get_db)):
+def delete_prediction(
+    prediction_id: str,
+    db: Session = Depends(get_db),
+    current_user: Optional[UserRecord] = Depends(get_current_user_optional),
+):
+    # Authorization: Only Admins can permanently purge audit records
+    if not current_user or current_user.role.lower() != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Permission denied: only signed-in Admin accounts can delete prediction history.",
+        )
+
     rec = db.query(PredictionRecord).filter(PredictionRecord.id == prediction_id).first()
     if not rec:
         raise HTTPException(status_code=404, detail="Prediction record not found")

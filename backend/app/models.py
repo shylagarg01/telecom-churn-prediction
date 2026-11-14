@@ -4,6 +4,17 @@ from sqlalchemy import Boolean, Column, DateTime, Float, Integer, String, Text
 from .database import Base
 
 
+class UserRecord(Base):
+    __tablename__ = "users"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    email = Column(String(100), unique=True, index=True, nullable=False)
+    hashed_password = Column(String(200), nullable=False)
+    full_name = Column(String(100), nullable=False)
+    role = Column(String(20), default="analyst", nullable=False)  # admin, analyst, viewer
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+
 class PredictionRecord(Base):
     __tablename__ = "predictions"
 
@@ -16,6 +27,7 @@ class PredictionRecord(Base):
     key_factors = Column(Text, nullable=True)  # JSON serialized contributing factors
     retention_actions = Column(Text, nullable=True)  # JSON serialized action recommendations
     model_version = Column(String(50), default="Logistic Regression (Scaled + SMOTE) v1.0")
+    created_by = Column(String(100), nullable=True, default="System")
     created_at = Column(DateTime, default=datetime.datetime.utcnow, index=True)
 
 

@@ -1,3 +1,26 @@
+export interface User {
+  id: string;
+  email: string;
+  full_name: string;
+  role: 'admin' | 'analyst' | 'viewer';
+  created_at?: string;
+}
+
+export interface AuthResponse {
+  access_token: string;
+  token_type: string;
+  user: User;
+}
+
+export interface DemoAccount {
+  role: 'admin' | 'analyst' | 'viewer';
+  email: string;
+  password: string;
+  name: string;
+  badge: string;
+  description: string;
+}
+
 export interface CustomerInput {
   gender: string;
   SeniorCitizen: number;

@@ -36,7 +36,7 @@ class ChurnPredictor:
 
         # 2. Probability & Class
         proba = float(self.model.predict_proba(scaled_features)[0, 1])
-        decision_threshold = 0.39  # Optimal threshold for 83.6% recall
+        decision_threshold = float((preprocessor.config or {}).get("decision_threshold", 0.39))
         predicted_churn = 1 if proba >= decision_threshold else 0
 
         # 3. Risk Level

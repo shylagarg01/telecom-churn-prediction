@@ -3,17 +3,52 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .api import customers, dashboard, explainability, insights, models_info, predict
+from .api import auth, customers, dashboard, explainability, insights, models_info, predict
+from .auth import hash_password
 from .config import settings
-from .database import Base, SessionLocal, engine
-from .models import ModelMetadataRecord, PredictionRecord
+from .database import Base, SessionLocal, engine, ensure_columns
+from .models import ModelMetadataRecord, PredictionRecord, UserRecord
 
 
 def seed_database_defaults():
     Base.metadata.create_all(bind=engine)
+    ensure_columns()
     db = SessionLocal()
     try:
-        # Check if metadata already seeded
+        # Seed 3 Default RBAC User Accounts
+        users_count = db.query(UserRecord).count()
+        if users_count == 0:
+            demo_users = [
+                {
+                    "email": "admin@churniq.io",
+                    "password": "admin123",
+                    "full_name": "Sarah Connor",
+                    "role": "admin",
+                },
+                {
+                    "email": "analyst@churniq.io",
+                    "password": "analyst123",
+                    "full_name": "Alex Mercer",
+                    "role": "analyst",
+                },
+                {
+                    "email": "viewer@churniq.io",
+                    "password": "viewer123",
+                    "full_name": "Jordan Lee",
+                    "role": "viewer",
+                },
+            ]
+            for u in demo_users:
+                user_obj = UserRecord(
+                    email=u["email"],
+                    hashed_password=hash_password(u["password"]),
+                    full_name=u["full_name"],
+                    role=u["role"],
+                )
+                db.add(user_obj)
+            db.commit()
+
+        # Check if model metadata already seeded
         meta_count = db.query(ModelMetadataRecord).count()
         if meta_count == 0:
             meta_path = os.path.join(settings.ARTIFACTS_DIR, "models_metadata.json")
@@ -38,7 +73,7 @@ def seed_database_defaults():
                     db.add(rec)
                 db.commit()
 
-        # Seed 3 initial demo predictions if empty
+        # Seed initial demo predictions if empty
         pred_count = db.query(PredictionRecord).count()
         if pred_count == 0:
             demo_cases = [
@@ -148,6 +183,7 @@ def seed_database_defaults():
                     key_factors=json.dumps(d["factors"]),
                     retention_actions=json.dumps(d["actions"]),
                     model_version="Logistic Regression (Scaled + SMOTE) v1.0",
+                    created_by="Sarah Connor (Admin)",
                 )
                 db.add(p_rec)
             db.commit()
@@ -159,10 +195,8 @@ def seed_database_defaults():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
     seed_database_defaults()
     yield
-    # Shutdown
 
 
 app = FastAPI(
@@ -178,12 +212,14 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.BACKEND_CORS_ORIGINS,
+    allow_origin_regex=settings.CORS_ORIGIN_REGEX,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # Include Routers
+app.include_router(auth.router, prefix=settings.API_V1_STR)
 app.include_router(dashboard.router, prefix=settings.API_V1_STR)
 app.include_router(customers.router, prefix=settings.API_V1_STR)
 app.include_router(predict.router, prefix=settings.API_V1_STR)
@@ -205,10 +241,21 @@ def root():
 
 @app.get("/api/health")
 def health_check():
+    from sqlalchemy import text
+    from .ml.predictor import predictor
+
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        db_status = "connected"
+    except Exception:
+        db_status = "unavailable"
+    model_ok = predictor.model is not None
     return {
-        "status": "healthy",
+        "status": "healthy" if (db_status == "connected" and model_ok) else "degraded",
         "version": settings.VERSION,
         "environment": settings.ENVIRONMENT,
-        "database": "connected",
-        "model_loaded": True,
+        "database": db_status,
+        "auth_enabled": True,
+        "model_loaded": model_ok,
     }

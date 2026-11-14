@@ -9,12 +9,14 @@ if backend_dir not in sys.path:
 
 from app.api import customers, dashboard, explainability, insights, models_info, predict
 from app.database import SessionLocal
-from app.main import health_check, root
+from app.models import UserRecord
+from app.main import health_check, root, seed_database_defaults
 from app.schemas import CustomerInputSchema, WhatIfRequestSchema
 
 
 @pytest.fixture
 def db():
+    seed_database_defaults()
     session = SessionLocal()
     try:
         yield session
@@ -112,7 +114,7 @@ def test_predict_high_risk_and_delete(db):
         TotalCharges=89.85,
         customerID="TEST-PYTEST-001",
     )
-    res = predict.create_prediction(high_input, db)
+    res = predict.create_prediction(high_input, db, current_user=None)
     assert res["predicted_churn"] == 1
     assert res["risk_level"] == "High"
     assert res["churn_percentage"] > 70.0
@@ -126,7 +128,7 @@ def test_predict_high_risk_and_delete(db):
     assert detail["id"] == pred_id
 
     # Verify deletion
-    del_res = predict.delete_prediction(pred_id, db)
+    del_res = predict.delete_prediction(pred_id, db, current_user=db.query(UserRecord).filter_by(role="admin").first())
     assert del_res["status"] == "success"
 
 
@@ -152,7 +154,7 @@ def test_predict_low_risk(db):
         MonthlyCharges=55.0,
         TotalCharges=3300.0,
     )
-    res = predict.create_prediction(low_input, db)
+    res = predict.create_prediction(low_input, db, current_user=None)
     assert res["predicted_churn"] == 0
     assert res["risk_level"] == "Low"
     assert res["churn_percentage"] < 20.0
