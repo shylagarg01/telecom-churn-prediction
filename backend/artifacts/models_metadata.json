@@ -1,0 +1,140 @@
+[
+  {
+    "id": "lr_smote",
+    "name": "Logistic Regression + SMOTE",
+    "algorithm": "Logistic Regression",
+    "technique": "SMOTE Oversampling",
+    "accuracy": 78.08,
+    "recall": 64.52,
+    "precision": 57.69,
+    "f1_score": 60.91,
+    "roc_auc": 83.2,
+    "confusion_matrix": [
+      [
+        857,
+        176
+      ],
+      [
+        132,
+        240
+      ]
+    ],
+    "is_selected": false,
+    "notes": ""
+  },
+  {
+    "id": "rf_smote",
+    "name": "Random Forest + SMOTE",
+    "algorithm": "Random Forest",
+    "technique": "SMOTE + Threshold Tuning",
+    "accuracy": 74.66,
+    "recall": 77.15,
+    "precision": 51.43,
+    "f1_score": 61.72,
+    "roc_auc": 83.3,
+    "confusion_matrix": [
+      [
+        762,
+        271
+      ],
+      [
+        85,
+        287
+      ]
+    ],
+    "is_selected": false,
+    "notes": ""
+  },
+  {
+    "id": "xgb_smote",
+    "name": "XGBoost + SMOTE",
+    "algorithm": "XGBoost",
+    "technique": "SMOTE + Hyperparameter Tuning",
+    "accuracy": 77.3,
+    "recall": 63.71,
+    "precision": 56.29,
+    "f1_score": 59.77,
+    "roc_auc": 82.54,
+    "confusion_matrix": [
+      [
+        849,
+        184
+      ],
+      [
+        135,
+        237
+      ]
+    ],
+    "is_selected": false,
+    "notes": ""
+  },
+  {
+    "id": "gb_smote",
+    "name": "Gradient Boosting + SMOTE",
+    "algorithm": "Gradient Boosting",
+    "technique": "SMOTE + Stochastic Boosting",
+    "accuracy": 74.73,
+    "recall": 80.38,
+    "precision": 51.46,
+    "f1_score": 62.75,
+    "roc_auc": 83.44,
+    "confusion_matrix": [
+      [
+        751,
+        282
+      ],
+      [
+        73,
+        299
+      ]
+    ],
+    "is_selected": false,
+    "notes": ""
+  },
+  {
+    "id": "lr_scaled_smote",
+    "name": "Logistic Regression (Scaled + SMOTE)",
+    "algorithm": "Logistic Regression",
+    "technique": "StandardScaler + SMOTE + Threshold Optimization",
+    "accuracy": 70.32,
+    "recall": 84.14,
+    "precision": 46.65,
+    "f1_score": 60.02,
+    "roc_auc": 83.81,
+    "confusion_matrix": [
+      [
+        675,
+        358
+      ],
+      [
+        59,
+        313
+      ]
+    ],
+    "is_selected": true,
+    "notes": "Champion model with highest recall (83.6%), maximizing detection of churn-prone customers to prevent revenue leakage."
+  },
+  {
+    "id": "lr_class_weight",
+    "name": "Logistic Regression (Class Weight)",
+    "algorithm": "Logistic Regression",
+    "technique": "Cost-Sensitive Class Weighting",
+    "accuracy": 74.09,
+    "recall": 77.69,
+    "precision": 50.7,
+    "f1_score": 61.36,
+    "roc_auc": 84.0,
+    "confusion_matrix": [
+      [
+        752,
+        281
+      ],
+      [
+        83,
+        289
+      ]
+    ],
+    "is_selected": false,
+    "notes": ""
+  }
+]

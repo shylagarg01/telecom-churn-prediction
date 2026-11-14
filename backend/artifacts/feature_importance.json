@@ -1,0 +1,186 @@
+[
+  {
+    "feature": "tenure",
+    "display_name": "Tenure",
+    "coefficient": -0.7559,
+    "impact": "Reduces Churn",
+    "abs_importance": 0.7559,
+    "rf_importance": 0.1276
+  },
+  {
+    "feature": "Contract_Two_year",
+    "display_name": "Contract Two Year",
+    "coefficient": -0.5368,
+    "impact": "Reduces Churn",
+    "abs_importance": 0.5368,
+    "rf_importance": 0.116
+  },
+  {
+    "feature": "InternetService_Fiber_optic",
+    "display_name": "Internetservice Fiber Optic",
+    "coefficient": 0.3904,
+    "impact": "Increases Churn",
+    "abs_importance": 0.3904,
+    "rf_importance": 0.0655
+  },
+  {
+    "feature": "Contract_One_year",
+    "display_name": "Contract One Year",
+    "coefficient": -0.2863,
+    "impact": "Reduces Churn",
+    "abs_importance": 0.2863,
+    "rf_importance": 0.0647
+  },
+  {
+    "feature": "InternetService_No",
+    "display_name": "Internetservice No",
+    "coefficient": -0.2258,
+    "impact": "Reduces Churn",
+    "abs_importance": 0.2258,
+    "rf_importance": 0.0517
+  },
+  {
+    "feature": "OnlineSecurity",
+    "display_name": "Onlinesecurity",
+    "coefficient": -0.1951,
+    "impact": "Reduces Churn",
+    "abs_importance": 0.1951,
+    "rf_importance": 0.0608
+  },
+  {
+    "feature": "PaymentMethod_Electronic_check",
+    "display_name": "Paymentmethod Electronic Check",
+    "coefficient": 0.1921,
+    "impact": "Increases Churn",
+    "abs_importance": 0.1921,
+    "rf_importance": 0.01
+  },
+  {
+    "feature": "MonthlyCharges",
+    "display_name": "Monthlycharges",
+    "coefficient": 0.1907,
+    "impact": "Increases Churn",
+    "abs_importance": 0.1907,
+    "rf_importance": 0.1103
+  },
+  {
+    "feature": "PaperlessBilling",
+    "display_name": "Paperlessbilling",
+    "coefficient": 0.1835,
+    "impact": "Increases Churn",
+    "abs_importance": 0.1835,
+    "rf_importance": 0.0092
+  },
+  {
+    "feature": "PhoneService",
+    "display_name": "Phoneservice",
+    "coefficient": -0.1667,
+    "impact": "Reduces Churn",
+    "abs_importance": 0.1667,
+    "rf_importance": 0.0083
+  },
+  {
+    "feature": "TechSupport",
+    "display_name": "Techsupport",
+    "coefficient": -0.1503,
+    "impact": "Reduces Churn",
+    "abs_importance": 0.1503,
+    "rf_importance": 0.0591
+  },
+  {
+    "feature": "Dependents",
+    "display_name": "Dependents",
+    "coefficient": -0.1291,
+    "impact": "Reduces Churn",
+    "abs_importance": 0.1291,
+    "rf_importance": 0.0394
+  },
+  {
+    "feature": "StreamingMovies",
+    "display_name": "Streamingmovies",
+    "coefficient": 0.1036,
+    "impact": "Increases Churn",
+    "abs_importance": 0.1036,
+    "rf_importance": 0.0072
+  },
+  {
+    "feature": "StreamingTV",
+    "display_name": "Streamingtv",
+    "coefficient": 0.1024,
+    "impact": "Increases Churn",
+    "abs_importance": 0.1024,
+    "rf_importance": 0.0071
+  },
+  {
+    "feature": "MultipleLines",
+    "display_name": "Multiplelines",
+    "coefficient": 0.0942,
+    "impact": "Increases Churn",
+    "abs_importance": 0.0942,
+    "rf_importance": 0.0081
+  },
+  {
+    "feature": "SeniorCitizen",
+    "display_name": "Seniorcitizen",
+    "coefficient": 0.072,
+    "impact": "Increases Churn",
+    "abs_importance": 0.072,
+    "rf_importance": 0.007
+  },
+  {
+    "feature": "OnlineBackup",
+    "display_name": "Onlinebackup",
+    "coefficient": -0.0564,
+    "impact": "Reduces Churn",
+    "abs_importance": 0.0564,
+    "rf_importance": 0.0245
+  },
+  {
+    "feature": "Partner",
+    "display_name": "Partner",
+    "coefficient": -0.0376,
+    "impact": "Reduces Churn",
+    "abs_importance": 0.0376,
+    "rf_importance": 0.0411
+  },
+  {
+    "feature": "PaymentMethod_Credit_card_(automatic)",
+    "display_name": "Paymentmethod Credit Card (Automatic)",
+    "coefficient": -0.0331,
+    "impact": "Reduces Churn",
+    "abs_importance": 0.0331,
+    "rf_importance": 0.0336
+  },
+  {
+    "feature": "gender",
+    "display_name": "Gender",
+    "coefficient": 0.0232,
+    "impact": "Increases Churn",
+    "abs_importance": 0.0232,
+    "rf_importance": 0.0132
+  },
+  {
+    "feature": "PaymentMethod_Mailed_check",
+    "display_name": "Paymentmethod Mailed Check",
+    "coefficient": 0.021,
+    "impact": "Increases Churn",
+    "abs_importance": 0.021,
+    "rf_importance": 0.0262
+  },
+  {
+    "feature": "TotalCharges",
+    "display_name": "Totalcharges",
+    "coefficient": 0.0089,
+    "impact": "Increases Churn",
+    "abs_importance": 0.0089,
+    "rf_importance": 0.0951
+  },
+  {
+    "feature": "DeviceProtection",
+    "display_name": "Deviceprotection",
+    "coefficient": -0.0064,
+    "impact": "Reduces Churn",
+    "abs_importance": 0.0064,
+    "rf_importance": 0.0144
+  }
+]
