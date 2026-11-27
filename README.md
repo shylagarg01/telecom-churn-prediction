@@ -253,19 +253,3 @@ npm run dev
 
 ---
 
-## 9. Pre-Configured Test Accounts
-
-| Role | Email | Password | Scope |
-| :--- | :--- | :--- | :--- |
-| **SUPER_ADMIN** | `shylagarg@gmail.com` | `Admin@123` *(change on 1st login)* | Full platform, user role management, system diagnostics |
-| **ADMIN** | `admin@churniq.com` | `Admin@123` | User management & platform administration |
-| **ANALYST** | `analyst@churniq.com` | `Analyst@123` | Customer explorer, predictions, What-If simulator |
-| **VIEWER** | `viewer@churniq.com` | `Viewer@123` | Read-only dashboards and insights |
-
----
-
-## 10. License & Author
-
-- **Author:** Shyla Garg
-- **Repository:** [https://github.com/shylagarg01/telecom-churn-prediction](https://github.com/shylagarg01/telecom-churn-prediction)
-- **License:** MIT License — Open for academic, professional, and commercial reference.
