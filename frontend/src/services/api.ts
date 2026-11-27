@@ -77,9 +77,47 @@ export const api = {
     return handleResponse<User>(res);
   },
 
-  getDemoAccounts: async (): Promise<{ accounts: DemoAccount[] }> => {
+  getDemoAccounts: async (): Promise<{ notice?: string; accounts: DemoAccount[] }> => {
     const res = await fetch(`${API_BASE}/auth/demo-accounts`);
     return handleResponse(res);
+  },
+
+  forgotPassword: async (email: string): Promise<{ status: string; message: string; reset_token?: string }> => {
+    const res = await fetch(`${API_BASE}/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    return handleResponse(res);
+  },
+
+  resetPassword: async (token: string, newPassword: string): Promise<{ status: string; message: string }> => {
+    const res = await fetch(`${API_BASE}/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, new_password: newPassword }),
+    });
+    return handleResponse(res);
+  },
+
+  changePassword: async (currentPassword: string, newPassword: string): Promise<{ status: string; message: string }> => {
+    const res = await fetch(`${API_BASE}/auth/change-password`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    });
+    return handleResponse(res);
+  },
+
+  updateProfile: async (fullName: string): Promise<User> => {
+    const res = await fetch(`${API_BASE}/auth/profile`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ full_name: fullName }),
+    });
+    const updatedUser = await handleResponse<User>(res);
+    localStorage.setItem('churniq_user', JSON.stringify(updatedUser));
+    return updatedUser;
   },
 
   logout: () => {
@@ -250,6 +288,107 @@ export const api = {
   // Insights
   getBusinessInsights: async (): Promise<BusinessInsightsResponse> => {
     const res = await fetch(`${API_BASE}/insights`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  firstLoginChangePassword: async (newPassword: string): Promise<{ status: string; message: string; user: User }> => {
+    const res = await fetch(`${API_BASE}/auth/first-login-change-password`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ new_password: newPassword }),
+    });
+    const data = await handleResponse<{ status: string; message: string; user: User }>(res);
+    if (data.user) {
+      localStorage.setItem('churniq_user', JSON.stringify(data.user));
+    }
+    return data;
+  },
+
+  // Settings
+  getThreshold: async (): Promise<{ threshold: number; default_threshold: number }> => {
+    const res = await fetch(`${API_BASE}/settings/threshold`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  updateThreshold: async (threshold: number): Promise<{ threshold: number; status: string }> => {
+    const res = await fetch(`${API_BASE}/settings/threshold`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ threshold }),
+    });
+    return handleResponse(res);
+  },
+
+  // Dedicated Admin API Suite
+  getAdminOverview: async (): Promise<any> => {
+    const res = await fetch(`${API_BASE}/admin/overview`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  getAdminUsers: async (params?: {
+    search?: string;
+    role?: string;
+    is_active?: boolean;
+    page?: number;
+    page_size?: number;
+  }): Promise<any> => {
+    const query = new URLSearchParams();
+    if (params?.search) query.set('search', params.search);
+    if (params?.role) query.set('role', params.role);
+    if (params?.is_active !== undefined) query.set('is_active', String(params.is_active));
+    if (params?.page) query.set('page', String(params.page));
+    if (params?.page_size) query.set('page_size', String(params.page_size));
+
+    const res = await fetch(`${API_BASE}/admin/users?${query.toString()}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  updateUserRole: async (userId: string, role: string): Promise<any> => {
+    const res = await fetch(`${API_BASE}/admin/users/${userId}/role`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ role }),
+    });
+    return handleResponse(res);
+  },
+
+  updateUserStatus: async (userId: string, isActive: boolean): Promise<any> => {
+    const res = await fetch(`${API_BASE}/admin/users/${userId}/status`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ is_active: isActive }),
+    });
+    return handleResponse(res);
+  },
+
+  getAdminPredictions: async (params?: {
+    search?: string;
+    risk_level?: string;
+    page?: number;
+    page_size?: number;
+  }): Promise<any> => {
+    const query = new URLSearchParams();
+    if (params?.search) query.set('search', params.search);
+    if (params?.risk_level) query.set('risk_level', params.risk_level);
+    if (params?.page) query.set('page', String(params.page));
+    if (params?.page_size) query.set('page_size', String(params.page_size));
+
+    const res = await fetch(`${API_BASE}/admin/predictions?${query.toString()}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  getAdminSystem: async (): Promise<any> => {
+    const res = await fetch(`${API_BASE}/admin/system`, {
       headers: getAuthHeaders(),
     });
     return handleResponse(res);

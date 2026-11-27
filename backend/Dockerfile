@@ -34,6 +34,7 @@ RUN python train_models.py
 
 ENV PORT=8000
 ENV ENVIRONMENT=production
+ENV JWT_SECRET_KEY=churniq-production-secret-token-2026-key
 ENV DATASET_PATH=/app/WA_Fn-UseC_-Telco-Customer-Churn.csv
 ENV ARTIFACTS_DIR=/app/backend/artifacts
 

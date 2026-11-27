@@ -90,37 +90,34 @@ export const Customers: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#1E293B]">
         <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
-            <Users className="w-6 h-6 text-primary-light" />
-            Customer Explorer
-          </h2>
-          <p className="text-xs text-foreground-muted mt-0.5">
-            Live database records from cleaned IBM Telco dataset • {data ? data.total_records.toLocaleString() : '7,021'} Total Customers
+          <h1 className="text-xl font-bold text-white tracking-tight">Customer Directory</h1>
+          <p className="text-xs text-[#94A3B8] mt-0.5">
+            Browse, search, and inspect subscriber accounts and service plans ({data ? data.total_records.toLocaleString() : '7,021'} records).
           </p>
         </div>
 
         <button
           onClick={handleExportCsv}
-          className="px-3.5 py-2 bg-card hover:bg-card-hover border border-border text-foreground-muted hover:text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-2 self-start sm:self-auto"
+          className="px-3.5 py-2 bg-[#111827] hover:bg-[#162032] border border-[#1E293B] text-[#94A3B8] hover:text-white text-xs font-semibold rounded-xl shadow-lg transition-colors flex items-center gap-2 self-start sm:self-auto"
         >
-          <Download className="w-3.5 h-3.5 text-accent-cyan" />
+          <Download className="w-3.5 h-3.5 text-cyan-400" />
           Export Filtered CSV
         </button>
       </div>
 
       {/* Filters Bar */}
-      <div className="p-4 bg-card border border-border rounded-xl space-y-3">
+      <div className="p-4 bg-[#111827] border border-[#1E293B] rounded-2xl shadow-xl space-y-3">
         <form onSubmit={handleSearchSubmit} className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-foreground-subtle absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-3" />
             <input
               type="text"
               placeholder="Search by Customer ID (e.g. 7590-VHVEG)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-background border border-border rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder-foreground-subtle focus:outline-none focus:border-primary font-mono"
+              className="w-full bg-[#0D131F] border border-[#1E293B] rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-[#64748B] focus:outline-none focus:border-indigo-500 font-mono"
             />
           </div>
 
@@ -132,7 +129,7 @@ export const Customers: React.FC = () => {
                 setChurnFilter(e.target.value);
                 setPage(1);
               }}
-              className="bg-background border border-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-primary"
+              className="bg-[#0D131F] border border-[#1E293B] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
             >
               <option value="all">Churn: All</option>
               <option value="Yes">Churned: Yes</option>
@@ -146,7 +143,7 @@ export const Customers: React.FC = () => {
                 setContractFilter(e.target.value);
                 setPage(1);
               }}
-              className="bg-background border border-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-primary"
+              className="bg-[#0D131F] border border-[#1E293B] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
             >
               <option value="all">Contract: All</option>
               <option value="Month-to-month">Month-to-month</option>
@@ -161,7 +158,7 @@ export const Customers: React.FC = () => {
                 setInternetFilter(e.target.value);
                 setPage(1);
               }}
-              className="bg-background border border-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-primary"
+              className="bg-[#0D131F] border border-[#1E293B] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
             >
               <option value="all">Internet: All</option>
               <option value="Fiber optic">Fiber optic</option>
@@ -176,7 +173,7 @@ export const Customers: React.FC = () => {
                 setPageSize(Number(e.target.value));
                 setPage(1);
               }}
-              className="bg-background border border-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-primary"
+              className="bg-[#0D131F] border border-[#1E293B] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
             >
               <option value={10}>10 / page</option>
               <option value={25}>25 / page</option>
@@ -185,7 +182,7 @@ export const Customers: React.FC = () => {
 
             <button
               type="submit"
-              className="px-3.5 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl shadow-lg shadow-indigo-600/20 transition-colors"
             >
               Apply Filter
             </button>
@@ -194,17 +191,17 @@ export const Customers: React.FC = () => {
       </div>
 
       {/* Customer Data Table */}
-      <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-xl">
+      <div className="bg-[#111827] border border-[#1E293B] rounded-2xl overflow-hidden shadow-2xl">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-border bg-background/50 text-foreground-subtle font-semibold">
+              <tr className="border-b border-[#1E293B] bg-[#0D131F] text-[#94A3B8] font-semibold">
                 <th className="py-3 px-4">
                   <button
                     onClick={() => handleSortToggle('customerID')}
                     className="flex items-center gap-1 hover:text-white"
                   >
-                    Customer ID <ArrowUpDown className="w-3 h-3" />
+                    Customer ID <ArrowUpDown className="w-3 h-3 text-[#64748B]" />
                   </button>
                 </th>
                 <th className="py-3 px-3">Status</th>
@@ -214,7 +211,7 @@ export const Customers: React.FC = () => {
                     onClick={() => handleSortToggle('tenure')}
                     className="flex items-center gap-1 hover:text-white"
                   >
-                    Tenure <ArrowUpDown className="w-3 h-3" />
+                    Tenure <ArrowUpDown className="w-3 h-3 text-[#64748B]" />
                   </button>
                 </th>
                 <th className="py-3 px-3">Internet</th>
@@ -224,7 +221,7 @@ export const Customers: React.FC = () => {
                     onClick={() => handleSortToggle('MonthlyCharges')}
                     className="flex items-center gap-1 hover:text-white"
                   >
-                    Monthly <ArrowUpDown className="w-3 h-3" />
+                    Monthly <ArrowUpDown className="w-3 h-3 text-[#64748B]" />
                   </button>
                 </th>
                 <th className="py-3 px-3">
@@ -232,18 +229,18 @@ export const Customers: React.FC = () => {
                     onClick={() => handleSortToggle('TotalCharges')}
                     className="flex items-center gap-1 hover:text-white"
                   >
-                    Total Charges <ArrowUpDown className="w-3 h-3" />
+                    Total Charges <ArrowUpDown className="w-3 h-3 text-[#64748B]" />
                   </button>
                 </th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60">
+            <tbody className="divide-y divide-[#1E293B]/70">
               {loading ? (
                 [...Array(pageSize)].map((_, i) => (
                   <tr key={i} className="animate-pulse">
                     <td colSpan={9} className="py-3.5 px-4">
-                      <div className="h-4 bg-background/60 rounded" />
+                      <div className="h-4 bg-[#162032] rounded" />
                     </td>
                   </tr>
                 ))
@@ -251,46 +248,46 @@ export const Customers: React.FC = () => {
                 data.customers.map((c) => (
                   <tr
                     key={c.customerID}
-                    className="hover:bg-card-hover/60 transition-colors group"
+                    className="hover:bg-[#162032] transition-colors group"
                   >
-                    <td className="py-3 px-4 font-mono font-medium text-white">{c.customerID}</td>
+                    <td className="py-3 px-4 font-mono font-semibold text-white">{c.customerID}</td>
                     <td className="py-3 px-3">
                       <span
-                        className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                           c.Churn === 'Yes'
-                            ? 'bg-status-danger/15 text-status-danger border border-status-danger/30'
-                            : 'bg-status-success/15 text-status-success border border-status-success/30'
+                            ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                            : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
                         }`}
                       >
                         {c.Churn === 'Yes' ? 'CHURNED' : 'ACTIVE'}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-foreground-muted">{c.Contract}</td>
+                    <td className="py-3 px-3 text-[#94A3B8]">{c.Contract}</td>
                     <td className="py-3 px-3 font-mono text-white">{c.tenure} mos</td>
-                    <td className="py-3 px-3 text-foreground-muted">{c.InternetService}</td>
-                    <td className="py-3 px-3 text-foreground-muted truncate max-w-[130px]">
+                    <td className="py-3 px-3 text-[#94A3B8]">{c.InternetService}</td>
+                    <td className="py-3 px-3 text-[#94A3B8] truncate max-w-[140px]">
                       {c.PaymentMethod.replace(' (automatic)', '')}
                     </td>
                     <td className="py-3 px-3 font-mono font-semibold text-white">
                       ${c.MonthlyCharges.toFixed(2)}
                     </td>
-                    <td className="py-3 px-3 font-mono text-foreground-muted">
+                    <td className="py-3 px-3 font-mono text-[#94A3B8]">
                       ${c.TotalCharges.toFixed(2)}
                     </td>
                     <td className="py-3 px-4 text-right">
                       <button
                         onClick={() => setSelectedCustomer(c)}
-                        className="px-2.5 py-1 rounded bg-card hover:bg-card-hover border border-border text-foreground-muted hover:text-white transition-colors inline-flex items-center gap-1 text-[11px]"
+                        className="px-2.5 py-1 rounded-lg bg-[#0D131F] hover:bg-[#162032] border border-[#1E293B] text-[#94A3B8] hover:text-white transition-colors inline-flex items-center gap-1 text-[11px] font-medium"
                       >
-                        <Eye className="w-3 h-3 text-primary-light" /> View
+                        <Eye className="w-3 h-3 text-cyan-400" /> View
                       </button>
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={9} className="py-8 text-center text-foreground-muted">
-                    No customer records matched your filters.
+                  <td colSpan={9} className="py-8 text-center text-[#94A3B8]">
+                    No customer records matched your query filters.
                   </td>
                 </tr>
               )}
@@ -300,7 +297,7 @@ export const Customers: React.FC = () => {
 
         {/* Pagination Bar */}
         {data && (
-          <div className="p-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-foreground-muted">
+          <div className="p-4 border-t border-[#1E293B] bg-[#0D131F] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#94A3B8]">
             <div>
               Showing{' '}
               <span className="font-semibold text-white">
@@ -317,7 +314,7 @@ export const Customers: React.FC = () => {
               <button
                 disabled={page <= 1}
                 onClick={() => setPage(page - 1)}
-                className="p-1.5 rounded-lg bg-card hover:bg-card-hover border border-border text-foreground-muted hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="p-1.5 rounded-lg bg-[#111827] hover:bg-[#162032] border border-[#1E293B] text-[#94A3B8] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 aria-label="Previous Page"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -328,7 +325,7 @@ export const Customers: React.FC = () => {
               <button
                 disabled={page >= data.total_pages}
                 onClick={() => setPage(page + 1)}
-                className="p-1.5 rounded-lg bg-card hover:bg-card-hover border border-border text-foreground-muted hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="p-1.5 rounded-lg bg-[#111827] hover:bg-[#162032] border border-[#1E293B] text-[#94A3B8] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 aria-label="Next Page"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -338,71 +335,70 @@ export const Customers: React.FC = () => {
         )}
       </div>
 
-      {/* Customer Detail Modal / Drawer */}
+      {/* Customer Detail Modal */}
       {selectedCustomer && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl bg-[#111827] border border-[#1E293B] rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95">
             {/* Modal Header */}
-            <div className="p-5 border-b border-border flex items-center justify-between">
+            <div className="p-5 border-b border-[#1E293B] flex items-center justify-between bg-[#0D131F]">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary-light font-bold font-mono">
+                <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-bold font-mono">
                   {selectedCustomer.customerID.substring(0, 2)}
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-white flex items-center gap-2">
                     Customer {selectedCustomer.customerID}
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                         selectedCustomer.Churn === 'Yes'
-                          ? 'bg-status-danger/15 text-status-danger border border-status-danger/30'
-                          : 'bg-status-success/15 text-status-success border border-status-success/30'
+                          ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                          : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
                       }`}
                     >
                       {selectedCustomer.Churn === 'Yes' ? 'CHURNED' : 'ACTIVE'}
                     </span>
                   </h3>
-                  <p className="text-xs text-foreground-subtle">
-                    {selectedCustomer.gender} • {selectedCustomer.SeniorCitizen ? 'Senior (65+)' : 'Non-Senior'} • {selectedCustomer.tenure} months tenure
+                  <p className="text-xs text-[#94A3B8]">
+                    {selectedCustomer.gender} • {selectedCustomer.SeniorCitizen ? 'Senior Citizen (65+)' : 'Non-Senior'} • {selectedCustomer.tenure} months tenure
                   </p>
                 </div>
               </div>
 
               <button
                 onClick={() => setSelectedCustomer(null)}
-                className="p-1.5 rounded-lg text-foreground-muted hover:text-white hover:bg-background border border-transparent hover:border-border transition-colors"
+                className="p-1.5 rounded-lg text-[#64748B] hover:text-white hover:bg-[#162032] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Modal Body: Customer Profile Details */}
+            {/* Modal Body: Profile Details */}
             <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
-              {/* Account & Financial Overview */}
               <div>
-                <h4 className="text-xs font-semibold text-foreground-subtle uppercase tracking-wider mb-2.5">
-                  Account & Financials
+                <h4 className="text-xs font-semibold text-[#94A3B8] uppercase tracking-wider mb-2.5">
+                  Account Terms & Financials
                 </h4>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-3 rounded-xl bg-background/60 border border-border/60">
-                    <span className="text-[11px] text-foreground-subtle">Monthly Charges</span>
+                  <div className="p-3 rounded-xl bg-[#0D131F] border border-[#1E293B]">
+                    <span className="text-[11px] text-[#64748B] block">Monthly Charges</span>
                     <div className="text-base font-bold font-mono text-white mt-0.5">
                       ${selectedCustomer.MonthlyCharges.toFixed(2)}
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-background/60 border border-border/60">
-                    <span className="text-[11px] text-foreground-subtle">Total Charges</span>
+                  <div className="p-3 rounded-xl bg-[#0D131F] border border-[#1E293B]">
+                    <span className="text-[11px] text-[#64748B] block">Total Charges</span>
                     <div className="text-base font-bold font-mono text-white mt-0.5">
                       ${selectedCustomer.TotalCharges.toFixed(2)}
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-background/60 border border-border/60">
-                    <span className="text-[11px] text-foreground-subtle">Contract</span>
+                  <div className="p-3 rounded-xl bg-[#0D131F] border border-[#1E293B]">
+                    <span className="text-[11px] text-[#64748B] block">Contract</span>
                     <div className="text-xs font-semibold text-white mt-1">
                       {selectedCustomer.Contract}
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-background/60 border border-border/60">
-                    <span className="text-[11px] text-foreground-subtle">Payment Method</span>
+                  <div className="p-3 rounded-xl bg-[#0D131F] border border-[#1E293B]">
+                    <span className="text-[11px] text-[#64748B] block">Payment Method</span>
                     <div className="text-xs font-semibold text-white mt-1 truncate">
                       {selectedCustomer.PaymentMethod}
                     </div>
@@ -410,46 +406,45 @@ export const Customers: React.FC = () => {
                 </div>
               </div>
 
-              {/* Service Subscriptions */}
               <div>
-                <h4 className="text-xs font-semibold text-foreground-subtle uppercase tracking-wider mb-2.5">
+                <h4 className="text-xs font-semibold text-[#94A3B8] uppercase tracking-wider mb-2.5">
                   Telecom & Digital Add-ons
                 </h4>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-                  <div className="p-2.5 rounded-lg bg-background/40 border border-border/40 flex justify-between">
-                    <span className="text-foreground-muted">Phone Service:</span>
+                  <div className="p-2.5 rounded-xl bg-[#0D131F] border border-[#1E293B] flex justify-between">
+                    <span className="text-[#94A3B8]">Phone Service:</span>
                     <span className="font-semibold text-white">{selectedCustomer.PhoneService}</span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-background/40 border border-border/40 flex justify-between">
-                    <span className="text-foreground-muted">Multiple Lines:</span>
+                  <div className="p-2.5 rounded-xl bg-[#0D131F] border border-[#1E293B] flex justify-between">
+                    <span className="text-[#94A3B8]">Multiple Lines:</span>
                     <span className="font-semibold text-white">{selectedCustomer.MultipleLines}</span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-background/40 border border-border/40 flex justify-between">
-                    <span className="text-foreground-muted">Internet Service:</span>
-                    <span className="font-semibold text-accent-cyan">{selectedCustomer.InternetService}</span>
+                  <div className="p-2.5 rounded-xl bg-[#0D131F] border border-[#1E293B] flex justify-between">
+                    <span className="text-[#94A3B8]">Internet Service:</span>
+                    <span className="font-semibold text-cyan-400">{selectedCustomer.InternetService}</span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-background/40 border border-border/40 flex justify-between">
-                    <span className="text-foreground-muted">Online Security:</span>
+                  <div className="p-2.5 rounded-xl bg-[#0D131F] border border-[#1E293B] flex justify-between">
+                    <span className="text-[#94A3B8]">Online Security:</span>
                     <span className="font-semibold text-white">{selectedCustomer.OnlineSecurity}</span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-background/40 border border-border/40 flex justify-between">
-                    <span className="text-foreground-muted">Online Backup:</span>
+                  <div className="p-2.5 rounded-xl bg-[#0D131F] border border-[#1E293B] flex justify-between">
+                    <span className="text-[#94A3B8]">Online Backup:</span>
                     <span className="font-semibold text-white">{selectedCustomer.OnlineBackup}</span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-background/40 border border-border/40 flex justify-between">
-                    <span className="text-foreground-muted">Device Protection:</span>
+                  <div className="p-2.5 rounded-xl bg-[#0D131F] border border-[#1E293B] flex justify-between">
+                    <span className="text-[#94A3B8]">Device Protection:</span>
                     <span className="font-semibold text-white">{selectedCustomer.DeviceProtection}</span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-background/40 border border-border/40 flex justify-between">
-                    <span className="text-foreground-muted">Tech Support:</span>
+                  <div className="p-2.5 rounded-xl bg-[#0D131F] border border-[#1E293B] flex justify-between">
+                    <span className="text-[#94A3B8]">Tech Support:</span>
                     <span className="font-semibold text-white">{selectedCustomer.TechSupport}</span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-background/40 border border-border/40 flex justify-between">
-                    <span className="text-foreground-muted">Streaming TV:</span>
+                  <div className="p-2.5 rounded-xl bg-[#0D131F] border border-[#1E293B] flex justify-between">
+                    <span className="text-[#94A3B8]">Streaming TV:</span>
                     <span className="font-semibold text-white">{selectedCustomer.StreamingTV}</span>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-background/40 border border-border/40 flex justify-between">
-                    <span className="text-foreground-muted">Streaming Movies:</span>
+                  <div className="p-2.5 rounded-xl bg-[#0D131F] border border-[#1E293B] flex justify-between">
+                    <span className="text-[#94A3B8]">Streaming Movies:</span>
                     <span className="font-semibold text-white">{selectedCustomer.StreamingMovies}</span>
                   </div>
                 </div>
@@ -457,10 +452,10 @@ export const Customers: React.FC = () => {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-background/80 border-t border-border flex justify-end gap-2.5">
+            <div className="p-4 bg-[#0D131F] border-t border-[#1E293B] flex justify-end">
               <button
                 onClick={() => setSelectedCustomer(null)}
-                className="px-4 py-2 bg-card hover:bg-card-hover border border-border text-foreground-muted hover:text-white text-xs font-semibold rounded-lg transition-colors"
+                className="px-4 py-2 bg-[#111827] hover:bg-[#162032] border border-[#1E293B] text-white text-xs font-semibold rounded-xl transition-colors"
               >
                 Close
               </button>

@@ -3,7 +3,8 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .api import auth, customers, dashboard, explainability, insights, models_info, predict
+from .api import admin, auth, customers, dashboard, explainability, insights, models_info, predict, system_settings
+from .bootstrap import bootstrap_database
 from .auth import hash_password
 from .config import settings
 from .database import Base, SessionLocal, engine, ensure_columns
@@ -196,6 +197,7 @@ def seed_database_defaults():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     seed_database_defaults()
+    bootstrap_database()
     yield
 
 
@@ -226,6 +228,8 @@ app.include_router(predict.router, prefix=settings.API_V1_STR)
 app.include_router(models_info.router, prefix=settings.API_V1_STR)
 app.include_router(explainability.router, prefix=settings.API_V1_STR)
 app.include_router(insights.router, prefix=settings.API_V1_STR)
+app.include_router(system_settings.router, prefix=settings.API_V1_STR)
+app.include_router(admin.router, prefix=settings.API_V1_STR)
 
 
 @app.get("/")

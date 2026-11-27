@@ -21,7 +21,7 @@ def create_prediction(
     current_user: Optional[UserRecord] = Depends(get_current_user_optional),
 ):
     # RBAC check: Viewers cannot create permanent prediction records
-    if current_user and current_user.role.lower() == "viewer":
+    if current_user and hasattr(current_user, "role") and current_user.role.lower() == "viewer":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Viewer accounts have read-only permissions. Switch to an Analyst or Admin account to submit and persist predictions.",
@@ -31,7 +31,7 @@ def create_prediction(
     result = predictor.predict(data)
 
     cust_id = customer.customerID or f"CUST-{uuid.uuid4().hex[:8].upper()}"
-    creator_name = current_user.full_name if current_user else "System Analyst"
+    creator_name = current_user.full_name if (current_user and hasattr(current_user, "full_name")) else "System Analyst"
 
     # Persist in Database
     db_record = PredictionRecord(
@@ -206,7 +206,7 @@ def delete_prediction(
     current_user: Optional[UserRecord] = Depends(get_current_user_optional),
 ):
     # Authorization: Only Admins can permanently purge audit records
-    if not current_user or current_user.role.lower() != "admin":
+    if not current_user or not hasattr(current_user, "role") or current_user.role.lower() != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Permission denied: only signed-in Admin accounts can delete prediction history.",

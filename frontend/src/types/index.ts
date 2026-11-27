@@ -1,9 +1,14 @@
+export type UserRoleType = 'SUPER_ADMIN' | 'ADMIN' | 'ANALYST' | 'VIEWER' | string;
+
 export interface User {
   id: string;
   email: string;
   full_name: string;
-  role: 'admin' | 'analyst' | 'viewer';
+  role: UserRoleType;
+  is_active?: boolean;
+  must_change_password?: boolean;
   created_at?: string;
+  last_login?: string | null;
 }
 
 export interface AuthResponse {
@@ -13,12 +18,13 @@ export interface AuthResponse {
 }
 
 export interface DemoAccount {
-  role: 'admin' | 'analyst' | 'viewer';
+  role: string;
   email: string;
-  password: string;
+  password?: string;
   name: string;
-  badge: string;
-  description: string;
+  note?: string;
+  badge?: string;
+  description?: string;
 }
 
 export interface CustomerInput {
@@ -60,24 +66,19 @@ export interface PredictionResult {
   churn_probability: number;
   churn_percentage: number;
   risk_level: 'Low' | 'Medium' | 'High';
-  model_name: string;
-  model_version: string;
   key_factors: KeyFactor[];
   retention_actions: string[];
-  customer_summary: Record<string, any>;
-  created_at: string;
+  created_at?: string;
 }
 
 export interface PredictionHistoryItem {
   id: string;
   customer_id: string;
   predicted_churn: number;
-  predicted_label: string;
   churn_probability: number;
-  risk_level: 'Low' | 'Medium' | 'High';
-  monthly_charges: number;
-  tenure: number;
+  risk_level: string;
   contract: string;
+  monthly_charges: number;
   created_at: string;
 }
 
@@ -86,28 +87,31 @@ export interface DashboardSummary {
   churned_customers: number;
   active_customers: number;
   overall_churn_rate: number;
+  churn_rate?: number;
   average_monthly_charges: number;
+  avg_monthly_charges?: number;
   high_risk_customers_count: number;
   monthly_revenue_at_risk: number;
   avg_tenure_months: number;
+  total_monthly_revenue?: number;
+  estimated_annual_leakage?: number;
 }
 
-export interface DistributionCategory {
+export interface CategoricalCount {
   category: string;
   total: number;
   churned: number;
-  active: number;
   churn_rate: number;
 }
 
 export interface ChurnDistributionData {
-  churn_vs_active: { name: string; value: number; color: string }[];
-  by_contract: DistributionCategory[];
-  by_internet: DistributionCategory[];
-  by_payment: DistributionCategory[];
-  by_senior: DistributionCategory[];
-  by_tenure: DistributionCategory[];
-  by_monthly_charges: DistributionCategory[];
+  churn_vs_active: { name: string; value: number }[];
+  by_contract: CategoricalCount[];
+  by_internet: CategoricalCount[];
+  by_payment: CategoricalCount[];
+  by_senior: CategoricalCount[];
+  by_tenure: { bracket: string; total: number; churn_rate: number }[];
+  by_monthly_charges: { bracket: string; total: number; churn_rate: number }[];
 }
 
 export interface CustomerRecord {
@@ -135,9 +139,9 @@ export interface CustomerRecord {
 }
 
 export interface CustomerListResponse {
+  total_records: number;
   page: number;
   page_size: number;
-  total_records: number;
   total_pages: number;
   customers: CustomerRecord[];
 }
@@ -158,36 +162,34 @@ export interface ModelMetric {
 }
 
 export interface ModelPerformanceResponse {
-  models: ModelMetric[];
-  documented_benchmarks: {
-    model: string;
-    accuracy: number;
-    recall: number;
-    is_selected?: boolean;
-  }[];
-  selected_model_id: string;
+  champion_model: string;
+  calibrated_threshold: number;
   primary_metric: string;
-  selection_rationale: string;
+  models: ModelMetric[];
 }
 
-export interface FeatureImportanceItem {
+export interface FeatureImportance {
   feature: string;
   display_name: string;
   coefficient: number;
   impact: string;
-  abs_importance: number;
-  rf_importance: number;
+  category: string;
 }
 
 export interface ExplainabilityResponse {
-  global_feature_importance: FeatureImportanceItem[];
-  churn_drivers: FeatureImportanceItem[];
-  protective_factors: FeatureImportanceItem[];
-  interpretability_guide: {
-    model_type: string;
-    interpretation: string;
-    correlation_vs_causation_note: string;
-  };
+  model_type: string;
+  global_feature_importance: FeatureImportance[];
+  top_risk_drivers: FeatureImportance[];
+  top_retention_anchors: FeatureImportance[];
+}
+
+export interface WhatIfResponse {
+  original_probability: number;
+  new_probability: number;
+  original_risk: string;
+  new_risk: string;
+  delta_percentage: number;
+  impact_description: string;
 }
 
 export interface BusinessFinding {
@@ -195,24 +197,102 @@ export interface BusinessFinding {
   title: string;
   statistic: string;
   metric_label: string;
-  severity: 'critical' | 'high' | 'medium' | 'positive';
+  severity: 'critical' | 'high' | 'positive';
   summary: string;
   recommendation: string;
-  data_points: any[];
+  data_points?: { category: string; churn_rate?: number; avg_price?: number; total?: number }[];
 }
 
 export interface BusinessInsightsResponse {
-  insights_count: number;
   total_analyzed_customers: number;
   findings: BusinessFinding[];
 }
 
-export interface WhatIfResponse {
-  original_probability: number;
-  original_risk: string;
-  new_probability: number;
-  new_risk: string;
-  delta_percentage: number;
-  impact_description: string;
-  modified_features: Record<string, any>;
+// Admin Section Interfaces
+export interface AdminOverviewResponse {
+  user_statistics: {
+    total_registered_users: number;
+    active_users: number;
+    suspended_users: number;
+    roles_breakdown: Record<string, number>;
+  };
+  prediction_statistics: {
+    total_predictions: number;
+    recent_predictions_24h: number;
+    risk_distributions: {
+      High: number;
+      Medium: number;
+      Low: number;
+    };
+  };
+  system_health: {
+    api_status: string;
+    database_status: string;
+    database_dialect: string;
+    production_champion: string;
+    calibrated_threshold: number;
+    server_timestamp: string;
+  };
+}
+
+export interface AdminUserItem {
+  id: string;
+  email: string;
+  full_name: string;
+  role: string;
+  is_active: boolean;
+  must_change_password: boolean;
+  created_at: string;
+  last_login?: string | null;
+}
+
+export interface AdminUsersResponse {
+  total_records: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  users: AdminUserItem[];
+}
+
+export interface AdminPredictionsResponse {
+  total_records: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  predictions: {
+    id: string;
+    customer_id: string;
+    predicted_churn: number;
+    churn_probability: number;
+    risk_level: string;
+    contract: string;
+    monthly_charges: number;
+    created_by: string;
+    created_at: string;
+  }[];
+}
+
+export interface AdminSystemDiagnostics {
+  microservice: string;
+  version: string;
+  database: {
+    engine: string;
+    connected: boolean;
+    url_driver: string;
+  };
+  model_runtime: {
+    champion_model: string;
+    regularization: string;
+    scaling: string;
+    feature_dimension: number;
+    calibrated_threshold: number;
+    test_recall: string;
+    status: string;
+  };
+  configuration: {
+    environment: string;
+    token_algorithm: string;
+    has_argon2: boolean;
+    cors_origins_count: number;
+  };
 }

@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: churniq-api
+    runtime: python
+    rootDir: backend
+    buildCommand: "pip install -r requirements.txt && python train_models.py"
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    plan: free
+    region: oregon
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: churniq-db
+          property: connectionString
+      - key: ARTIFACTS_DIR
+        value: "./artifacts"
+      - key: DATASET_PATH
+        value: "../WA_Fn-UseC_-Telco-Customer-Churn.csv"
+      - key: CORS_ORIGINS
+        value: "http://localhost:5173,https://*.vercel.app"
+
+databases:
+  - name: churniq-db
+    databaseName: churniq
+    user: churniq_admin
+    plan: free
+    region: oregon

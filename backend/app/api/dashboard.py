@@ -13,8 +13,16 @@ router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 def load_clean_data() -> pd.DataFrame:
     csv_path = settings.DATASET_PATH
     if not os.path.exists(csv_path):
-        # Local fallback
-        csv_path = "WA_Fn-UseC_-Telco-Customer-Churn.csv"
+        candidates = [
+            "WA_Fn-UseC_-Telco-Customer-Churn.csv",
+            os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "WA_Fn-UseC_-Telco-Customer-Churn.csv"),
+            os.path.join(os.getcwd(), "WA_Fn-UseC_-Telco-Customer-Churn.csv"),
+            os.path.join(os.path.dirname(os.getcwd()), "WA_Fn-UseC_-Telco-Customer-Churn.csv"),
+        ]
+        for c in candidates:
+            if os.path.exists(c):
+                csv_path = c
+                break
     df = pd.read_csv(csv_path)
     df.drop_duplicates(subset=[c for c in df.columns if c != "customerID"], inplace=True)
     df["TotalCharges"] = df["TotalCharges"].replace(" ", "0").astype(float)

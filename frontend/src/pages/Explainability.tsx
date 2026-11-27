@@ -56,7 +56,7 @@ export const Explainability: React.FC = () => {
     fetchExplain();
   }, []);
 
-  // Run initial simulation once loaded
+  // Run simulation whenever controls change
   const runSimulation = async () => {
     setSimLoading(true);
     try {
@@ -107,18 +107,18 @@ export const Explainability: React.FC = () => {
   if (loading) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="h-28 bg-card rounded-2xl border border-border" />
-        <div className="h-96 bg-card rounded-2xl border border-border" />
+        <div className="h-28 bg-[#111827] rounded-2xl border border-[#1E293B]" />
+        <div className="h-96 bg-[#111827] rounded-2xl border border-[#1E293B]" />
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="p-8 text-center bg-card border border-border rounded-xl">
-        <AlertTriangle className="w-10 h-10 text-status-warning mx-auto mb-3" />
-        <h3 className="text-lg font-bold text-white mb-2">Failed to Load Explainability</h3>
-        <p className="text-sm text-foreground-muted mb-4">{error}</p>
+      <div className="p-8 text-center bg-[#111827] border border-[#1E293B] rounded-2xl shadow-xl">
+        <AlertTriangle className="w-10 h-10 text-amber-400 mx-auto mb-3" />
+        <h3 className="text-base font-bold text-white mb-2">Failed to Load Explainability</h3>
+        <p className="text-xs text-[#94A3B8] mb-4">{error}</p>
       </div>
     );
   }
@@ -132,45 +132,41 @@ export const Explainability: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#1E293B]">
         <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
-            <Compass className="w-6 h-6 text-primary-light" />
-            Model Explainability & Feature Influence
-          </h2>
-          <p className="text-xs text-foreground-muted mt-0.5">
-            Transparent breakdown of model coefficients, risk amplifiers and retention anchors
+          <h1 className="text-xl font-bold text-white tracking-tight">Feature Importance</h1>
+          <p className="text-xs text-[#94A3B8] mt-0.5">
+            Key factors driving customer churn hazard versus protective loyalty anchors.
           </p>
         </div>
       </div>
 
       {/* Methodology Guide Callout */}
-      <div className="p-5 rounded-2xl bg-gradient-to-r from-card via-[#152136] to-card border border-border flex items-start gap-3.5 shadow-lg">
-        <HelpCircle className="w-5 h-5 text-accent-cyan shrink-0 mt-0.5" />
+      <div className="p-5 rounded-2xl bg-[#111827] border border-indigo-500/30 flex items-start gap-3.5 shadow-xl">
+        <HelpCircle className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
         <div className="text-xs space-y-1">
-          <div className="font-semibold text-white">Interpreting Model Weights (Log-Odds Impact)</div>
-          <p className="text-foreground-muted leading-relaxed">
-            Coefficients reflect the standardized log-odds direction in our Logistic Regression model.
-            <span className="text-status-danger font-medium"> Positive values (red)</span> increase the likelihood of customer churn.
-            <span className="text-status-success font-medium"> Negative values (green)</span> represent protective factors that anchor customer loyalty.
-            Model coefficients indicate predictive influence within historical data and should be validated via A/B retention campaigns.
+          <div className="font-bold text-white">Interpreting Model Weights (Log-Odds Impact)</div>
+          <p className="text-[#94A3B8] leading-relaxed">
+            Coefficients reflect the standardized log-odds direction in our production Logistic Regression model.
+            <span className="text-rose-400 font-semibold"> Positive weights (rose)</span> increase customer churn likelihood.
+            <span className="text-emerald-400 font-semibold"> Negative weights (emerald)</span> represent protective factors that anchor customer loyalty and reduce attrition hazard.
           </p>
         </div>
       </div>
 
       {/* Global Feature Impact Chart */}
-      <div className="p-6 rounded-2xl bg-card border border-border shadow-xl">
-        <div className="flex items-center justify-between mb-4">
+      <div className="p-6 rounded-2xl bg-[#111827] border border-[#1E293B] shadow-2xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h3 className="text-sm font-bold text-white">Global Feature Importance (Coefficients)</h3>
-            <p className="text-xs text-foreground-muted">Top 12 feature weights ranked by absolute magnitude</p>
+            <h3 className="text-sm font-bold text-white">Global Feature Importance (Model Coefficients)</h3>
+            <p className="text-xs text-[#94A3B8]">Top 12 feature weights ranked by absolute statistical magnitude</p>
           </div>
-          <div className="flex items-center gap-3 text-xs">
-            <span className="flex items-center gap-1.5 text-status-danger">
-              <span className="w-2.5 h-2.5 rounded bg-status-danger" /> Churn Driver
+          <div className="flex items-center gap-4 text-xs">
+            <span className="flex items-center gap-1.5 font-medium text-rose-400">
+              <span className="w-2.5 h-2.5 rounded bg-rose-500" /> Churn Driver (Hazard)
             </span>
-            <span className="flex items-center gap-1.5 text-status-success">
-              <span className="w-2.5 h-2.5 rounded bg-status-success" /> Protective Anchor
+            <span className="flex items-center gap-1.5 font-medium text-emerald-400">
+              <span className="w-2.5 h-2.5 rounded bg-emerald-500" /> Protective Anchor
             </span>
           </div>
         </div>
@@ -190,18 +186,20 @@ export const Explainability: React.FC = () => {
                 stroke="#64748B"
                 fontSize={11}
                 tickLine={false}
-                width={120}
+                width={130}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#0E1421',
+                  backgroundColor: '#0D131F',
                   borderColor: '#1E293B',
-                  borderRadius: '8px',
+                  borderRadius: '12px',
+                  boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.5)',
                   fontSize: '12px',
+                  color: '#F8FAFC',
                 }}
                 formatter={(val: any) => [val, 'Coefficient Weight']}
               />
-              <Bar dataKey="coefficient" radius={[0, 4, 4, 0]}>
+              <Bar dataKey="coefficient" radius={[0, 6, 6, 0]}>
                 {top12Features.map((entry, index) => (
                   <Cell
                     key={`cell-${index}`}
@@ -215,15 +213,15 @@ export const Explainability: React.FC = () => {
       </div>
 
       {/* Interactive What-If Scenario Simulator */}
-      <div className="bg-card border border-border rounded-2xl p-6 shadow-xl space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border">
+      <div className="bg-[#111827] border border-[#1E293B] rounded-2xl p-6 shadow-2xl space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#1E293B]">
           <div>
             <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Sliders className="w-5 h-5 text-primary-light" />
+              <Sliders className="w-5 h-5 text-cyan-400" />
               Interactive "What-If" Retention Simulator
             </h3>
-            <p className="text-xs text-foreground-muted mt-0.5">
-              Simulate how altering customer contract terms, adding Tech Support, or switching payment methods reduces churn hazard
+            <p className="text-xs text-[#94A3B8] mt-0.5">
+              Simulate in real-time how altering customer contract terms, adding Tech Support, or switching payment methods reduces churn hazard.
             </p>
           </div>
 
@@ -236,9 +234,9 @@ export const Explainability: React.FC = () => {
               setWhatIfPayment('Electronic check');
               setWhatIfMonthly(85.0);
             }}
-            className="px-3 py-1.5 rounded-lg bg-card-hover border border-border text-foreground-muted hover:text-white text-xs transition-colors flex items-center gap-1.5 self-start sm:self-auto"
+            className="px-3 py-1.5 rounded-xl bg-[#0D131F] hover:bg-[#162032] border border-[#1E293B] text-[#94A3B8] hover:text-white text-xs font-medium transition-colors flex items-center gap-1.5 self-start sm:self-auto"
           >
-            <RotateCcw className="w-3.5 h-3.5" /> Reset Simulation
+            <RotateCcw className="w-3.5 h-3.5" /> Reset Simulator
           </button>
         </div>
 
@@ -246,37 +244,37 @@ export const Explainability: React.FC = () => {
           {/* Controls */}
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-foreground-muted mb-1.5">Contract Type</label>
+              <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">Contract Agreement</label>
               <select
                 value={whatIfContract}
                 onChange={(e) => setWhatIfContract(e.target.value)}
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-primary"
+                className="w-full bg-[#0D131F] border border-[#1E293B] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
               >
-                <option value="Month-to-month">Month-to-month</option>
+                <option value="Month-to-month">Month-to-month (High Risk)</option>
                 <option value="One year">One year commitment</option>
-                <option value="Two year">Two year commitment</option>
+                <option value="Two year">Two year commitment (Max Loyalty)</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-foreground-muted mb-1.5">Payment Method</label>
+              <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">Payment Method</label>
               <select
                 value={whatIfPayment}
                 onChange={(e) => setWhatIfPayment(e.target.value)}
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-primary"
+                className="w-full bg-[#0D131F] border border-[#1E293B] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
               >
-                <option value="Electronic check">Electronic check (Manual)</option>
+                <option value="Electronic check">Electronic check (Manual / 45% Churn)</option>
                 <option value="Bank transfer (automatic)">Bank transfer (Autopay)</option>
                 <option value="Credit card (automatic)">Credit card (Autopay)</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-foreground-muted mb-1.5">Tech Support Add-on</label>
+              <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">Tech Support Service</label>
               <select
                 value={whatIfTechSupport}
                 onChange={(e) => setWhatIfTechSupport(e.target.value)}
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-primary"
+                className="w-full bg-[#0D131F] border border-[#1E293B] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
               >
                 <option value="No">No Tech Support</option>
                 <option value="Yes">Yes (Enrolled in Tech Support)</option>
@@ -284,11 +282,11 @@ export const Explainability: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-foreground-muted mb-1.5">Online Security Add-on</label>
+              <label className="block text-xs font-medium text-[#94A3B8] mb-1.5">Online Security Protection</label>
               <select
                 value={whatIfSecurity}
                 onChange={(e) => setWhatIfSecurity(e.target.value)}
-                className="w-full bg-background border border-border rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-primary"
+                className="w-full bg-[#0D131F] border border-[#1E293B] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
               >
                 <option value="No">No Online Security</option>
                 <option value="Yes">Yes (CyberShield Protection)</option>
@@ -296,37 +294,41 @@ export const Explainability: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-foreground-muted mb-1.5">
-                Simulated Tenure: <span className="text-white font-mono">{whatIfTenure} months</span>
-              </label>
+              <div className="flex justify-between items-center mb-1">
+                <label className="text-xs font-medium text-[#94A3B8]">
+                  Simulated Tenure: <span className="text-cyan-400 font-bold font-mono">{whatIfTenure} mos</span>
+                </label>
+              </div>
               <input
                 type="range"
                 min={1}
                 max={60}
                 value={whatIfTenure}
                 onChange={(e) => setWhatIfTenure(Number(e.target.value))}
-                className="w-full accent-primary h-2 bg-background rounded-lg cursor-pointer"
+                className="w-full accent-indigo-500 h-2 bg-[#0D131F] rounded-lg cursor-pointer"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-foreground-muted mb-1.5">
-                Monthly Charge: <span className="text-white font-mono">${whatIfMonthly}</span>
-              </label>
+              <div className="flex justify-between items-center mb-1">
+                <label className="text-xs font-medium text-[#94A3B8]">
+                  Monthly Rate: <span className="text-cyan-400 font-bold font-mono">${whatIfMonthly}</span>
+                </label>
+              </div>
               <input
                 type="range"
                 min={25}
                 max={120}
                 value={whatIfMonthly}
                 onChange={(e) => setWhatIfMonthly(Number(e.target.value))}
-                className="w-full accent-primary h-2 bg-background rounded-lg cursor-pointer"
+                className="w-full accent-indigo-500 h-2 bg-[#0D131F] rounded-lg cursor-pointer"
               />
             </div>
           </div>
 
           {/* Real-time What-If Outcome */}
-          <div className="lg:col-span-5 p-5 rounded-2xl bg-background/80 border border-border/80 shadow-inner space-y-4 text-center">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-foreground-subtle">
+          <div className="lg:col-span-5 p-5 rounded-2xl bg-[#0D131F] border border-[#1E293B] shadow-inner space-y-4 text-center">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-[#94A3B8] font-semibold">
               SIMULATION PROBABILITY DELTA
             </span>
 
@@ -334,23 +336,23 @@ export const Explainability: React.FC = () => {
               <>
                 <div className="flex items-center justify-center gap-4 my-2">
                   <div className="text-left">
-                    <span className="text-[10px] text-foreground-subtle block">Base Risk</span>
-                    <span className="text-xl font-bold font-mono text-status-danger">
+                    <span className="text-[10px] text-[#64748B] block uppercase font-medium">Base Risk</span>
+                    <span className="text-xl font-bold font-mono text-rose-400">
                       {simResult.original_probability}%
                     </span>
                   </div>
 
-                  <ArrowRight className="w-5 h-5 text-foreground-subtle" />
+                  <ArrowRight className="w-5 h-5 text-[#64748B]" />
 
                   <div className="text-left">
-                    <span className="text-[10px] text-foreground-subtle block">Simulated Risk</span>
+                    <span className="text-[10px] text-[#64748B] block uppercase font-medium">Simulated Risk</span>
                     <span
-                      className={`text-2xl font-bold font-mono ${
+                      className={`text-2xl font-extrabold font-mono ${
                         simResult.new_risk === 'High'
-                          ? 'text-status-danger'
+                          ? 'text-rose-400'
                           : simResult.new_risk === 'Medium'
-                          ? 'text-status-warning'
-                          : 'text-status-success'
+                          ? 'text-amber-400'
+                          : 'text-emerald-400'
                       }`}
                     >
                       {simResult.new_probability}%
@@ -359,10 +361,10 @@ export const Explainability: React.FC = () => {
                 </div>
 
                 <div
-                  className={`p-3 rounded-xl border text-xs font-medium ${
+                  className={`p-3 rounded-xl border text-xs font-semibold ${
                     simResult.delta_percentage < 0
-                      ? 'bg-status-success/10 border-status-success/30 text-status-success'
-                      : 'bg-status-danger/10 border-status-danger/30 text-status-danger'
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                      : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
                   }`}
                 >
                   {simResult.impact_description}

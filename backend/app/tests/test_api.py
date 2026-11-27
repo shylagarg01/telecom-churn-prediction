@@ -7,7 +7,7 @@ backend_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__
 if backend_dir not in sys.path:
     sys.path.insert(0, backend_dir)
 
-from app.api import customers, dashboard, explainability, insights, models_info, predict
+from app.api import auth, customers, dashboard, explainability, insights, models_info, predict, system_settings
 from app.database import SessionLocal
 from app.models import UserRecord
 from app.main import health_check, root, seed_database_defaults
@@ -192,3 +192,45 @@ def test_what_if_simulation():
     res = explainability.run_what_if_simulation(req)
     assert res["delta_percentage"] < 0
     assert res["new_probability"] < res["original_probability"]
+
+
+def test_settings_threshold():
+    current = system_settings.get_decision_threshold()
+    assert "threshold" in current
+    assert current["default_threshold"] == 0.39
+
+    update_req = system_settings.ThresholdUpdateRequest(threshold=0.45)
+    up_res = system_settings.update_decision_threshold(update_req, current_user=None)
+    assert up_res["status"] == "success"
+    assert up_res["threshold"] == 0.45
+
+    # Verify updated
+    check = system_settings.get_decision_threshold()
+    assert check["threshold"] == 0.45
+
+    # Revert back to calibrated 0.39
+    revert_req = system_settings.ThresholdUpdateRequest(threshold=0.39)
+    system_settings.update_decision_threshold(revert_req, current_user=None)
+    assert system_settings.get_decision_threshold()["threshold"] == 0.39
+
+
+def test_auth_extended(db):
+    # Test forgot password
+    forgot_res = auth.forgot_password(auth.ForgotPasswordRequest(email="analyst@churniq.io"), db)
+    assert forgot_res["status"] == "success"
+    token = forgot_res["reset_token"]
+    assert token is not None
+
+    # Test reset password
+    reset_res = auth.reset_password(auth.ResetPasswordRequest(token=token, new_password="analystNewPass123"), db)
+    assert reset_res["status"] == "success"
+
+    # Verify login
+    login_res = auth.login(auth.LoginRequest(email="analyst@churniq.io", password="analystNewPass123"), db)
+    assert login_res["user"]["email"] == "analyst@churniq.io"
+
+    # Change password back to analyst123
+    analyst_user = db.query(UserRecord).filter_by(email="analyst@churniq.io").first()
+    auth.change_password(auth.ChangePasswordRequest(current_password="analystNewPass123", new_password="analyst123"), current_user=analyst_user, db=db)
+
+

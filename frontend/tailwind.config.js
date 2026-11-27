@@ -1,42 +1,57 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
-  darkMode: "class",
   theme: {
     extend: {
       colors: {
-        background: "#090D16",
-        sidebar: "#0E1421",
+        background: {
+          DEFAULT: "#0A0E17", // Deep charcoal navy canvas
+          light: "#F8FAFC",
+        },
+        surface: {
+          DEFAULT: "#111827", // Charcoal card surface
+          elevated: "#162032",
+          light: "#FFFFFF",
+        },
         card: {
-          DEFAULT: "#141C2B",
-          hover: "#1A2438",
+          DEFAULT: "#111827",
+          hover: "#172033",
+          light: "#FFFFFF",
         },
         border: {
-          DEFAULT: "#1E293B",
-          subtle: "#26354D",
+          DEFAULT: "#1E293B", // Restrained slate border
+          subtle: "#162032",
+          light: "#E2E8F0",
         },
         primary: {
-          DEFAULT: "#8B5CF6", // Electric violet
-          hover: "#7C3AED",
-          light: "#A78BFA",
-          dark: "#6D28D9",
+          DEFAULT: "#6366F1", // Electric Indigo
+          hover: "#4F46E5",
+          light: "#818CF8",
+          dark: "#4338CA",
         },
         accent: {
+          purple: "#8B5CF6",
           cyan: "#06B6D4",
-          teal: "#14B8A6",
+          blue: "#3B82F6",
+          emerald: "#10B981",
+          rose: "#F43F5E",
+          amber: "#F59E0B",
         },
         status: {
-          success: "#10B981", // Muted green
-          warning: "#F59E0B", // Amber
-          danger: "#F43F5E",  // Coral red
+          success: "#10B981",
+          warning: "#F59E0B",
+          danger: "#F43F5E",
+          info: "#06B6D4",
         },
         foreground: {
-          DEFAULT: "#FFFFFF",
-          muted: "#94A3B8",
-          subtle: "#64748B",
+          DEFAULT: "#F8FAFC", // Elegant Crisp White
+          muted: "#94A3B8",   // Muted Slate
+          subtle: "#64748B",  // Subtle Slate 500
+          light: "#0F172A",
         }
       },
       fontFamily: {
@@ -49,6 +64,13 @@ export default {
           'sans-serif',
         ],
       },
+      boxShadow: {
+        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.4), 0 2px 6px -1px rgba(0, 0, 0, 0.3)',
+        'card-hover': '0 10px 25px -3px rgba(0, 0, 0, 0.5), 0 4px 10px -2px rgba(0, 0, 0, 0.4)',
+        'dropdown': '0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.4)',
+        'glow-indigo': '0 0 20px -3px rgba(99, 102, 241, 0.35)',
+        'glow-cyan': '0 0 20px -3px rgba(6, 182, 212, 0.35)',
+      }
     },
   },
   plugins: [],

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
-import { AuthModal } from '../auth/AuthModal';
 
 interface LayoutProps {
   activeTab: string;
@@ -17,8 +16,8 @@ export const Layout: React.FC<LayoutProps> = ({
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#07090E] text-white flex flex-col lg:flex-row antialiased selection:bg-primary selection:text-white">
-      {/* Persistent Sidebar */}
+    <div className="min-h-screen bg-[#0A0E17] text-white flex flex-col lg:flex-row antialiased font-sans transition-colors">
+      {/* Sidebar */}
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -34,17 +33,17 @@ export const Layout: React.FC<LayoutProps> = ({
           onOpenMobile={() => setIsMobileOpen(true)}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto animate-in fade-in duration-150">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           {children}
         </main>
 
-        <footer className="py-4 px-6 border-t border-white/[0.06] text-center text-xs text-zinc-500">
-          CHURNIQ • Customer Intelligence & Churn Prediction Platform • Role-Based Access Control Enabled
+        <footer className="py-4 px-6 border-t border-[#1E293B] text-center text-xs text-[#64748B]">
+          <div className="flex flex-col sm:flex-row items-center justify-between max-w-7xl mx-auto gap-2">
+            <span>CHURNIQ — Customer Intelligence & Churn Prediction</span>
+            <span className="font-mono text-[11px]">Model: Logistic Regression (83.6% Recall)</span>
+          </div>
         </footer>
       </div>
-
-      {/* Global Auth Modal */}
-      <AuthModal />
     </div>
   );
 };

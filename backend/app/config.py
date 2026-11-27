@@ -15,14 +15,17 @@ class Settings:
     # CORS origins
     # Comma-separated explicit origins via CORS_ORIGINS; *.vercel.app previews allowed via regex
     BACKEND_CORS_ORIGINS: List[str] = [
-        o.strip()
+        o.strip().rstrip("/")
         for o in os.getenv(
             "CORS_ORIGINS",
             "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://localhost:8000",
         ).split(",")
         if o.strip()
     ]
-    CORS_ORIGIN_REGEX: str = os.getenv("CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app")
+    CORS_ORIGIN_REGEX: str = os.getenv(
+        "CORS_ORIGIN_REGEX",
+        r"https://.*\.vercel\.app|http://localhost:\d+|http://127\.0\.0\.1:\d+",
+    )
 
     # Model Artifacts Path
     ARTIFACTS_DIR: str = os.getenv(

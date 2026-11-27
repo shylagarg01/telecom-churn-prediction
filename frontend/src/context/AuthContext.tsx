@@ -1,21 +1,27 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User, DemoAccount } from '../types';
+import { User, UserRoleType } from '../types';
 import { api } from '../services/api';
+
+export type AuthView = 'login' | 'signup' | 'forgot-password' | 'reset-password';
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, name: string, role: string) => Promise<void>;
+  authView: AuthView;
+  setAuthView: (view: AuthView) => void;
+  resetToken: string | null;
+  setResetToken: (token: string | null) => void;
+  login: (email: string, password: string) => Promise<User>;
+  register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => void;
-  switchRole: (role: 'admin' | 'analyst' | 'viewer') => Promise<void>;
+  updateUser: (user: User) => void;
+  isSuperAdmin: boolean;
   isAdmin: boolean;
   isAnalyst: boolean;
   isViewer: boolean;
   canPredict: boolean;
   canDelete: boolean;
-  isAuthModalOpen: boolean;
-  setIsAuthModalOpen: (open: boolean) => void;
+  canConfigure: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -23,85 +29,108 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const [resetToken, setResetToken] = useState<string | null>(null);
+
+  // Synchronize initial authView with browser path
+  const [authView, setAuthViewState] = useState<AuthView>(() => {
+    const path = window.location.pathname.toLowerCase();
+    if (path === '/signup' || path === '/register') return 'signup';
+    if (path === '/forgot-password') return 'forgot-password';
+    if (path === '/reset-password') return 'reset-password';
+    return 'login';
+  });
+
+  const setAuthView = (view: AuthView) => {
+    setAuthViewState(view);
+    const targetPath = view === 'signup' ? '/signup' : `/${view}`;
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
+  };
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname.toLowerCase();
+      if (path === '/signup' || path === '/register') setAuthViewState('signup');
+      else if (path === '/forgot-password') setAuthViewState('forgot-password');
+      else if (path === '/reset-password') setAuthViewState('reset-password');
+      else if (path === '/login') setAuthViewState('login');
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   useEffect(() => {
     const initAuth = async () => {
-      const savedUser = api.getCurrentUser();
-      if (savedUser) {
-        setUser(savedUser);
-      } else {
-        // Automatically sign in as default Admin for seamless demonstration!
+      const token = localStorage.getItem('churniq_token');
+      if (token) {
         try {
-          const res = await api.login('admin@churniq.io', 'admin123');
-          setUser(res.user);
+          const profile = await api.getMe();
+          setUser(profile);
         } catch {
-          // Fallback guest
-          setUser({
-            id: 'demo-admin',
-            email: 'admin@churniq.io',
-            full_name: 'Sarah Connor',
-            role: 'admin',
-          });
+          // Token expired or invalid: clear session
+          api.logout();
+          setUser(null);
         }
+      } else {
+        setUser(null);
       }
       setLoading(false);
     };
     initAuth();
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string): Promise<User> => {
     const res = await api.login(email, password);
     setUser(res.user);
-    setIsAuthModalOpen(false);
+    return res.user;
   };
 
-  const register = async (email: string, password: string, name: string, role: string) => {
-    const res = await api.register(email, password, name, role);
+  const register = async (email: string, password: string, name: string) => {
+    // Public registration securely defaults to 'ANALYST' role
+    const res = await api.register(email, password, name, 'ANALYST');
     setUser(res.user);
-    setIsAuthModalOpen(false);
   };
 
   const logout = () => {
     api.logout();
     setUser(null);
+    setAuthView('login');
   };
 
-  const switchRole = async (targetRole: 'admin' | 'analyst' | 'viewer') => {
-    const credentials: Record<string, { email: string; pass: string }> = {
-      admin: { email: 'admin@churniq.io', pass: 'admin123' },
-      analyst: { email: 'analyst@churniq.io', pass: 'analyst123' },
-      viewer: { email: 'viewer@churniq.io', pass: 'viewer123' },
-    };
-    const cred = credentials[targetRole];
-    if (cred) {
-      await login(cred.email, cred.pass);
-    }
+  const updateUser = (updated: User) => {
+    setUser(updated);
   };
 
-  const role = user?.role || 'viewer';
-  const isAdmin = role === 'admin';
-  const isAnalyst = role === 'analyst';
-  const isViewer = role === 'viewer';
-  const canPredict = isAdmin || isAnalyst;
+  const normalizedRole = (user?.role || '').toUpperCase();
+  const isSuperAdmin = normalizedRole === 'SUPER_ADMIN';
+  const isAdmin = isSuperAdmin || normalizedRole === 'ADMIN';
+  const isAnalyst = isAdmin || normalizedRole === 'ANALYST';
+  const isViewer = normalizedRole === 'VIEWER';
+  const canPredict = isAnalyst || isAdmin;
   const canDelete = isAdmin;
+  const canConfigure = isAdmin;
 
   return (
     <AuthContext.Provider
       value={{
         user,
         loading,
+        authView,
+        setAuthView,
+        resetToken,
+        setResetToken,
         login,
         register,
         logout,
-        switchRole,
+        updateUser,
+        isSuperAdmin,
         isAdmin,
         isAnalyst,
         isViewer,
         canPredict,
         canDelete,
-        isAuthModalOpen,
-        setIsAuthModalOpen,
+        canConfigure,
       }}
     >
       {children}

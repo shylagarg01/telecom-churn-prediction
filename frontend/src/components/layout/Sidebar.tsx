@@ -9,13 +9,13 @@ import {
   History,
   Info,
   Settings,
-  ChevronRight,
-  ShieldCheck,
-  Crown,
-  BarChart2,
-  Eye,
+  ShieldAlert,
+  LogOut,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 
 interface SidebarProps {
   activeTab: string;
@@ -25,15 +25,15 @@ interface SidebarProps {
 }
 
 export const navigationItems = [
-  { id: 'overview', label: 'Overview', icon: BarChart3, badge: null },
-  { id: 'predict', label: 'Churn Prediction', icon: BrainCircuit, badge: 'AI' },
-  { id: 'customers', label: 'Customer Explorer', icon: Users, badge: '7,021' },
-  { id: 'models', label: 'Model Performance', icon: Gauge, badge: '83.6%' },
-  { id: 'explainability', label: 'Explainability', icon: Compass, badge: null },
-  { id: 'insights', label: 'Business Insights', icon: Lightbulb, badge: '5 Playbooks' },
-  { id: 'history', label: 'Prediction History', icon: History, badge: null },
-  { id: 'about', label: 'About Project', icon: Info, badge: null },
-  { id: 'settings', label: 'Settings', icon: Settings, badge: null },
+  { id: 'overview', label: 'Dashboard', icon: BarChart3 },
+  { id: 'predict', label: 'Predict Churn', icon: BrainCircuit },
+  { id: 'customers', label: 'Customers', icon: Users },
+  { id: 'models', label: 'Model Benchmarks', icon: Gauge },
+  { id: 'explainability', label: 'Feature Importance', icon: Compass },
+  { id: 'insights', label: 'Retention Playbooks', icon: Lightbulb },
+  { id: 'history', label: 'Prediction History', icon: History },
+  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'about', label: 'Architecture', icon: Info },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -42,113 +42,135 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isMobileOpen,
   setIsMobileOpen,
 }) => {
-  const { user } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
 
   return (
     <>
       {/* Mobile backdrop */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
           onClick={() => setIsMobileOpen(false)}
         />
       )}
 
-      {/* Persistent Sidebar */}
+      {/* Clean Enterprise Sidebar */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-[#090C13] border-r border-white/[0.08] transition-transform duration-300 ease-in-out flex flex-col ${
-          isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        }`}
+        className={`fixed top-0 bottom-0 left-0 z-50 w-64 bg-[#0D131F] border-r border-[#1E293B] transition-transform duration-200 ease-in-out flex flex-col ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          }`}
       >
         {/* Brand Header */}
-        <div className="h-16 flex items-center px-6 border-b border-white/[0.08] gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary to-accent-cyan flex items-center justify-center shadow-lg shadow-primary/20">
-            <BrainCircuit className="w-5 h-5 text-white" />
+        <div className="h-16 flex items-center px-6 border-b border-[#1E293B] gap-3">
+          <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold">
+            <BrainCircuit className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <span className="font-extrabold text-lg tracking-wider text-white">CHURNIQ</span>
-              <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-primary/20 text-primary-light border border-primary/30">
-                PRO
-              </span>
-            </div>
-            <p className="text-[11px] text-zinc-400 font-medium">Customer Intelligence</p>
+            <span className="font-bold text-sm tracking-wide text-white block">
+              CHURN<span className="text-indigo-400">IQ</span>
+            </span>
+            <span className="text-[11px] text-[#94A3B8] block leading-none">
+              Customer Intelligence
+            </span>
           </div>
         </div>
 
         {/* Navigation list */}
         <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          <div className="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
-            Navigation
+          {/* Admin Zone (Only for Admins) */}
+          {isAdmin && (
+            <div className="mb-3 pb-3 border-b border-[#1E293B]">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('admin');
+                  setIsMobileOpen(false);
+                }}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${activeTab === 'admin'
+                    ? 'bg-purple-600 text-white'
+                    : 'text-[#94A3B8] hover:bg-[#162032] hover:text-white'
+                  }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <ShieldAlert className="w-4 h-4 text-purple-400" />
+                  <span>Admin Center</span>
+                </div>
+                <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">
+                  {user?.role === 'SUPER_ADMIN' ? 'SUPER' : 'ADMIN'}
+                </span>
+              </button>
+            </div>
+          )}
+
+          <div className="px-3 mb-1.5 text-[11px] font-medium text-[#64748B]">
+            Platform
           </div>
+
           {navigationItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => {
                   setActiveTab(item.id);
                   setIsMobileOpen(false);
                 }}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all group ${
-                  isActive
-                    ? 'bg-gradient-to-r from-primary/20 to-primary/5 text-white border border-primary/30 shadow-md shadow-primary/10'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/[0.04] border border-transparent'
-                }`}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${isActive
+                    ? 'bg-indigo-600 text-white font-semibold'
+                    : 'text-[#94A3B8] hover:bg-[#162032] hover:text-white'
+                  }`}
               >
-                <div className="flex items-center gap-3">
-                  <Icon
-                    className={`w-4 h-4 transition-colors ${
-                      isActive ? 'text-primary-light' : 'text-zinc-500 group-hover:text-white'
-                    }`}
-                  />
-                  <span>{item.label}</span>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  {item.badge && (
-                    <span
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full ${
-                        isActive
-                          ? 'bg-primary text-white font-bold'
-                          : 'bg-[#121620] text-zinc-400 border border-white/[0.08]'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                  {isActive && <ChevronRight className="w-3.5 h-3.5 text-primary-light" />}
-                </div>
+                <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#64748B]'}`} />
+                <span>{item.label}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Active Champion Model Mini Card */}
-        <div className="p-3.5 m-3 rounded-2xl bg-[#0F131D] border border-white/[0.08] shadow-inner space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-white flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-status-success" /> Active Model
+        {/* Bottom Bar: Theme Switcher & User Profile */}
+        <div className="p-3 border-t border-[#1E293B] space-y-2">
+          {/* Direct Theme Switcher Button */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-[#111827] hover:bg-[#162032] border border-[#1E293B] text-xs text-[#94A3B8] hover:text-white transition-colors"
+          >
+            <span className="flex items-center gap-2 font-medium">
+              {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-400" />}
+              <span>{isDark ? 'Light Theme' : 'Dark Theme'}</span>
             </span>
-            <span className="text-[10px] font-mono font-bold text-status-success bg-status-success/15 px-1.5 py-0.5 rounded border border-status-success/30">
-              83.6% Recall
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#162032] text-[#64748B]">
+              {isDark ? 'DARK' : 'LIGHT'}
             </span>
-          </div>
-          <p className="text-[11px] font-mono text-primary-light truncate">
-            LogReg (Scaled + SMOTE)
-          </p>
-        </div>
+          </button>
 
-        {/* Footer info & Active User */}
-        <div className="p-3.5 border-t border-white/[0.08] flex items-center justify-between text-[11px] text-zinc-500">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-status-success shadow-[0_0_8px_#10B981]" />
-            <span className="font-medium text-zinc-400">
-              {user ? `${user.full_name.split(' ')[0]} (${user.role})` : 'Connected'}
-            </span>
+          {/* User Profile */}
+          <div className="p-2.5 rounded-lg bg-[#111827] border border-[#1E293B] flex items-center justify-between">
+            <div className="min-w-0 flex items-center gap-2">
+              <div className="w-7 h-7 rounded-md bg-indigo-500/20 text-indigo-400 font-bold text-xs flex items-center justify-center shrink-0 font-mono">
+                {(user?.full_name || user?.email || 'U').charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <span className="text-xs font-semibold text-white block truncate leading-tight">
+                  {user?.full_name || 'User'}
+                </span>
+                <span className="text-[10px] text-[#94A3B8] font-mono block truncate">
+                  {user?.role}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={logout}
+              className="p-1.5 rounded-md text-[#64748B] hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+              title="Sign Out"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
-          <span className="font-mono text-zinc-600">v1.0</span>
         </div>
       </aside>
     </>
